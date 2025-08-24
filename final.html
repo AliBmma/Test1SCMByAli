@@ -1,0 +1,668 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Request Details - Asiacell SCM Service</title>
+  <!-- jsPDF library for PDF generation -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+  
+  <style>
+    body { 
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; 
+      margin: 0; 
+      padding: 20px; /* Reduced padding for A4 */
+      background: #f8f9fa; /* Solid color instead of gradient */
+      min-height: 100vh;
+    }
+    
+    .container {
+      max-width: 800px; /* Adjusted for A4 paper */
+      margin: 0 auto;
+      padding: 20px; /* Adjusted padding for A4 */
+      background: white;
+      border-radius: 10px;
+      box-shadow: none; /* Removed shadow for print */
+      overflow: hidden;
+      border: 1px solid #e9ecef;
+    }
+    
+    /* Additional styles for print optimization */
+    @media print {
+      body {
+        margin: 0;
+        padding: 0;
+      }
+      .button-group, .print-btn {
+        display: none; /* Hide buttons in print */
+      }
+    }
+    
+    header { 
+      background: white;
+      color: #495057;
+      padding: 20px; /* Reduced padding for A4 */
+      text-align: center;
+      border-radius: 5px 5px 0 0; /* Reduced border radius */
+      border-bottom: 1px solid #e9ecef;
+    }
+    
+    .logo { 
+      font-size: 24px; /* Reduced font size for A4 */
+      font-weight: bold; 
+      color: #dc3545;
+      margin-bottom: 8px; /* Reduced margin */
+    }
+    
+    h2 {
+      margin: 0;
+      font-weight: 300;
+      font-size: 20px; /* Adjusted font size for A4 */
+    }
+    
+    .content {
+      padding: 20px; /* Adjusted padding for A4 */
+    }
+    
+    .card { 
+      background: #ffffff; 
+      padding: 15px; /* Adjusted padding for A4 */
+      border-radius: 5px; /* Reduced border radius for print */
+      margin-bottom: 15px; /* Adjusted margin for A4 */
+      box-shadow: none; /* Removed shadow for print */
+      border: 1px solid #e0e0e0; /* Simplified border */
+    }
+    
+    .requests-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+      gap: 20px;
+      margin-top: 20px;
+    }
+    
+    .request-item {
+      background: #f8f9fa;
+      padding: 20px;
+      border-radius: 10px;
+      border-left: 4px solid #28a745;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      border: 2px solid #e9ecef;
+    }
+    
+    .request-item:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 20px rgba(40, 167, 69, 0.2);
+      border-color: #28a745;
+    }
+    
+    .request-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 15px;
+      padding-bottom: 10px;
+      border-bottom: 2px solid #dee2e6;
+    }
+    
+    .sr-number {
+      font-weight: bold;
+      color: #dc3545;
+      font-size: 20px;
+    }
+    
+    .request-date {
+      color: #6c757d;
+      font-size: 14px;
+    }
+    
+    .request-details {
+      margin-bottom: 15px;
+    }
+    
+    .request-detail {
+      margin-bottom: 8px;
+      display: flex;
+      align-items: center;
+    }
+    
+    .request-detail strong {
+      color: #495057;
+      min-width: 120px;
+      font-size: 14px;
+    }
+    
+    .request-detail span {
+      color: #495057;
+      font-size: 14px;
+    }
+    
+    .status-badge {
+      display: inline-block;
+      padding: 4px 12px;
+      border-radius: 20px;
+      font-size: 12px;
+      font-weight: 600;
+      text-transform: uppercase;
+    }
+    
+    .status-completed {
+      background: #d4edda;
+      color: #155724;
+    }
+    
+    .empty-state {
+      text-align: center;
+      padding: 60px 20px;
+      color: #6c757d;
+    }
+    
+    .empty-state h3 {
+      color: #495057;
+      margin-bottom: 10px;
+    }
+    
+    .empty-state p {
+      margin-bottom: 20px;
+    }
+    
+    .back-btn {
+      display: inline-block;
+      padding: 12px 24px;
+      background: linear-gradient(135deg, #6c757d 0%, #495057 100%);
+      color: white;
+      text-decoration: none;
+      border-radius: 8px;
+      font-weight: 600;
+      transition: all 0.3s ease;
+    }
+    
+    .back-btn:hover {
+      background: linear-gradient(135deg, #495057 0%, #343a40 100%);
+      transform: translateY(-2px);
+      box-shadow: 0 6px 20px rgba(108, 117, 125, 0.4);
+    }
+    
+    .action-btn {
+      display: inline-block;
+      padding: 12px 24px;
+      background: linear-gradient(135deg, #28a745 0%, #20c997 100%);
+      color: white;
+      text-decoration: none;
+      border-radius: 8px;
+      font-weight: 600;
+      transition: all 0.3s ease;
+      margin-left: 10px;
+    }
+    
+    .action-btn:hover {
+      background: linear-gradient(135deg, #20c997 0%, #17a2b8 100%);
+      transform: translateY(-2px);
+      box-shadow: 0 6px 20px rgba(40, 167, 69, 0.4);
+    }
+    
+    .print-btn {
+      display: inline-block;
+      padding: 12px 24px;
+      background: linear-gradient(135deg, #dc3545 0%, #c82333 100%);
+      color: white;
+      text-decoration: none;
+      border-radius: 8px;
+      font-weight: 600;
+      transition: all 0.3s ease;
+      margin-left: 10px;
+      border: none;
+      cursor: pointer;
+      font-family: inherit;
+    }
+    
+    .print-btn:hover {
+      background: linear-gradient(135deg, #c82333 0%, #a71e2a 100%);
+      transform: translateY(-2px);
+      box-shadow: 0 6px 20px rgba(220, 53, 69, 0.4);
+    }
+    
+    .button-group {
+      display: flex;
+      justify-content: center;
+      gap: 15px;
+      margin-top: 30px;
+      flex-wrap: wrap;
+    }
+    
+    h3 { 
+      color: #495057;
+      border-bottom: 3px solid #28a745; 
+      padding-bottom: 10px; 
+      margin-top: 0;
+      font-size: 20px;
+    }
+    
+    .info-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); /* Smaller grid for A4 */
+      gap: 12px; /* Smaller gap */
+      margin-top: 12px; /* Smaller margin */
+    }
+    
+    .info-item {
+      background: #f8f9fa;
+      padding: 10px; /* Smaller padding */
+      border-radius: 4px; /* Smaller border radius */
+      border-left: 2px solid #dc3545; /* Thinner border */
+    }
+    
+    .info-item strong {
+      color: #495057;
+      display: block;
+      margin-bottom: 3px; /* Smaller margin */
+      font-size: 12px; /* Smaller font size */
+      text-transform: uppercase;
+      letter-spacing: 0.2px; /* Smaller letter spacing */
+    }
+    
+    .info-item p {
+      margin: 0;
+      color: #495057;
+      font-size: 13px; /* Smaller font size */
+      line-height: 1.3; /* Tighter line height */
+    }
+    
+    .description-area {
+      background: #f8f9fa;
+      padding: 18px; /* Larger padding for service details */
+      border-radius: 5px;
+      border-left: 3px solid #dc3545;
+      margin-top: 15px;
+    }
+    
+    .description-area strong {
+      color: #495057;
+      display: block;
+      margin-bottom: 10px; /* Larger margin */
+      font-size: 14px; /* Larger font size */
+      text-transform: uppercase;
+      letter-spacing: 0.4px; /* More prominent */
+      font-weight: 600; /* Bolder */
+    }
+    
+    .description-area p {
+      margin: 0;
+      color: #2c3e50;
+      font-size: 15px; /* Larger font size for service details */
+      line-height: 1.6; /* Better readability */
+      min-height: 50px; /* More space for details */
+    }
+    
+    .machines-list {
+      margin-top: 12px; /* Smaller margin */
+      padding: 0;
+      list-style: none;
+    }
+    
+    .machine-list-item {
+      background: #f8f9fa;
+      padding: 10px 12px; /* Smaller padding */
+      border-radius: 4px; /* Smaller border radius */
+      border-left: 2px solid #28a745; /* Thinner border */
+      margin-bottom: 8px; /* Space between list items */
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    
+    .machine-info {
+      flex: 1;
+    }
+    
+    .machine-info strong {
+      color: #495057;
+      display: block;
+      margin-bottom: 2px; /* Smaller margin */
+      font-size: 12px; /* Smaller font size */
+    }
+    
+    .machine-details {
+      display: flex;
+      gap: 15px;
+      font-size: 12px; /* Smaller font size */
+      color: #6c757d;
+    }
+    
+    .machine-price {
+      text-align: right;
+      min-width: 100px;
+    }
+    
+    .price-display {
+      font-weight: bold;
+      color: #28a745;
+      font-size: 12px; /* Smaller font size */
+      display: block;
+      margin-top: 2px; /* Smaller margin */
+    }
+    
+    .total-price { 
+      background: #28a745; /* Solid color instead of gradient */
+      color: white;
+      padding: 15px; /* Reduced padding for A4 */
+      border-radius: 5px; /* Reduced border radius */
+      margin-top: 20px; /* Reduced margin */
+      text-align: center; 
+      font-size: 18px; /* Adjusted font size */
+      font-weight: bold;
+      box-shadow: none; /* Removed shadow */
+    }
+    
+    .logistic-info {
+      background: #e8f5e8;
+      padding: 15px; /* Reduced padding for A4 */
+      border-radius: 5px; /* Reduced border radius */
+      border-left: 3px solid #28a745; /* Thinner border */
+      margin-top: 15px; /* Reduced margin */
+    }
+    
+    .logistic-info strong {
+      color: #155724;
+      display: block;
+      margin-bottom: 8px; /* Reduced margin */
+      font-size: 13px; /* Adjusted font size */
+      text-transform: uppercase;
+      letter-spacing: 0.3px; /* Reduced letter spacing */
+    }
+    
+    .logistic-info p {
+      margin: 0;
+      color: #155724;
+      font-size: 14px; /* Adjusted font size */
+      line-height: 1.4; /* Adjusted line height */
+    }
+    
+    .section-title {
+      color: #495057;
+      border-bottom: 2px solid #28a745;
+      padding-bottom: 8px; /* Reduced padding for A4 */
+      margin-top: 20px; /* Adjusted margin for A4 */
+      font-size: 16px; /* Adjusted font size for A4 */
+    }
+    
+    @media (max-width: 768px) {
+      body {
+        padding: 20px;
+      }
+      
+      .requests-grid {
+        grid-template-columns: 1fr;
+      }
+      
+      .content {
+        padding: 20px;
+      }
+      
+      .request-header {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 10px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="logo">Asiacell SCM Service</div>
+      <h2>Service Request Details</h2>
+    </header>
+
+    <div class="content">
+      <div id="requestDetails">
+        <!-- Request details will be dynamically populated here -->
+      </div>
+      
+      <div class="button-group">
+        <button class="print-btn" onclick="generatePDF()">Print to PDF</button>
+        <a href="completed-requests.html" class="back-btn">← Back to Completed Requests</a>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // Machine prices
+    const prices = {
+      crane: 142000,
+      worker: 25000,
+      tadano: 250000
+    };
+
+    // Function to get machine display name
+    function getMachineDisplayName(machineType) {
+      const machineNames = {
+        crane: 'Crane',
+        worker: 'Worker',
+        tadano: 'Tadano 25 ton'
+      };
+      return machineNames[machineType] || machineType;
+    }
+
+    // Function to render request details
+    function renderRequestDetails() {
+      const container = document.getElementById('requestDetails');
+      
+      // Get current request ID
+      const currentRequestId = localStorage.getItem('currentRequestId');
+      
+      // Get data from localStorage
+      const requesterData = JSON.parse(localStorage.getItem(`request_${currentRequestId}`) || '{}');
+      const machineData = JSON.parse(localStorage.getItem(`machine_${currentRequestId}`) || '{}');
+      const logisticData = JSON.parse(localStorage.getItem(`logistic_${currentRequestId}`) || '{}');
+      
+      // Format dates
+      const requestDate = requesterData.requestDate ? new Date(requesterData.requestDate).toLocaleDateString('en-US', {
+        weekday: 'long',
+        year: 'numeric',
+        month: 'long',
+        day: 'numeric'
+      }) : 'Not specified';
+      
+      const completeDate = machineData.completeWorkDate ? new Date(machineData.completeWorkDate).toLocaleDateString('en-US', {
+        weekday: 'long',
+        year: 'numeric',
+        month: 'long',
+        day: 'numeric'
+      }) : 'Not specified';
+      
+      // Calculate total price and determine which machine data to display
+      let totalPrice = 0;
+      let displayMachines = [];
+      let displayCompleteDate = completeDate;
+      
+      // Prioritize logistic data for machines if available
+      if (logisticData.machines && logisticData.machines.length > 0) {
+        displayMachines = logisticData.machines;
+        totalPrice = logisticData.totalPrice || logisticData.machines.reduce((sum, machine) => {
+          const machinePrice = prices[machine.machine] || 0;
+          return sum + (machinePrice * machine.count * machine.days);
+        }, 0);
+        
+        // Use logistic complete date if available
+        if (logisticData.completeWorkDate) {
+          displayCompleteDate = new Date(logisticData.completeWorkDate).toLocaleDateString('en-US', {
+            weekday: 'long',
+            year: 'numeric',
+            month: 'long',
+            day: 'numeric'
+          });
+        }
+      } else if (machineData.machines && machineData.machines.length > 0) {
+        displayMachines = machineData.machines;
+        totalPrice = machineData.machines.reduce((sum, machine) => {
+          const machinePrice = prices[machine.machine] || 0;
+          return sum + (machinePrice * machine.count * machine.days);
+        }, 0);
+      }
+
+      // Render the request details
+      container.innerHTML = `
+        <!-- Requester Information -->
+        <div class="card">
+          <h3>Requester Information</h3>
+          <div class="info-grid">
+            <div class="info-item" style="grid-column: 1 / -1; text-align: center; background: #f0f8ff; border-left: 4px solid #dc3545; padding: 15px; margin-bottom: 20px;">
+              <strong style="font-size: 18px; display: block; margin-bottom: 8px; color: #495057;">SR Number</strong>
+              <p style="font-size: 32px; font-weight: bold; margin: 0; color: #dc3545; letter-spacing: 1px;">${requesterData.srNumber || 'Not specified'}</p>
+            </div>
+            <div class="info-item">
+              <strong>Department</strong>
+              <p>${requesterData.department || 'Not specified'}</p>
+            </div>
+            <div class="info-item">
+              <strong>Requester Name</strong>
+              <p>${requesterData.requesterName || 'Not specified'}</p>
+            </div>
+            <div class="info-item">
+              <strong>Chief Name</strong>
+              <p>${requesterData.chiefName || 'Not specified'}</p>
+            </div>
+            <div class="info-item">
+              <strong>Warehouse Officer</strong>
+              <p>${requesterData.warehouseOfficer || 'Not specified'}</p>
+            </div>
+            <div class="info-item">
+              <strong>Request Date</strong>
+              <p>${requestDate}</p>
+            </div>
+            <div class="info-item">
+              <strong>Complete Work Date</strong>
+              <p>${displayCompleteDate}</p>
+            </div>
+          </div>
+          
+          <div class="description-area">
+            <strong>Service Details</strong>
+            <p>${requesterData.details || 'No details provided'}</p>
+          </div>
+        </div>
+
+        <!-- Machine Information -->
+        <div class="card">
+          <h3>Machine Information</h3>
+          ${displayMachines.length > 0 ? `
+            <ul class="machines-list">
+              ${displayMachines.map(machine => {
+                const machinePrice = prices[machine.machine] || 0;
+                const totalMachinePrice = machinePrice * machine.count * machine.days;
+                return `
+                  <li class="machine-list-item">
+                    <div class="machine-info">
+                      <strong>${getMachineDisplayName(machine.machine)}</strong>
+                      <div class="machine-details">
+                        <span>Count: ${machine.count}</span>
+                        <span>Days: ${machine.days}</span>
+                        <span class="machine-price">Daily Rate: ${machinePrice.toLocaleString()} IQD</span>
+                      </div>
+                    </div>
+                    <span class="price-display">Total: ${totalMachinePrice.toLocaleString()} IQD</span>
+                  </li>
+                `;
+              }).join('')}
+            </ul>
+            
+            <div class="total-price">
+              Total Machine Price: ${totalPrice.toLocaleString()} IQD
+            </div>
+          ` : `
+            <p style="color: #6c757d; text-align: center; padding: 20px;">
+              No machine information available
+            </p>
+          `}
+        </div>
+
+        <!-- Logistic Information -->
+        <div class="card">
+          <h3>Logistic Information</h3>
+          ${logisticData.logisticOfficer ? `
+            <div class="logistic-info">
+              <strong>Logistic Officer</strong>
+              <p>${logisticData.logisticOfficer}</p>
+            </div>
+            
+            <div class="info-grid" style="margin-top: 20px;">
+              <div class="info-item">
+                <strong>Total Price</strong>
+                <p>${logisticData.totalPrice ? logisticData.totalPrice.toLocaleString() + ' IQD' : totalPrice.toLocaleString() + ' IQD'}</p>
+              </div>
+              <div class="info-item">
+                <strong>Status</strong>
+                <p style="color: #28a745; font-weight: bold;">Completed</p>
+              </div>
+            </div>
+          ` : `
+            <p style="color: #6c757d; text-align: center; padding: 20px;">
+              No logistic information available
+            </p>
+          `}
+        </div>
+      `;
+    }
+
+    // Function to generate PDF
+    function generatePDF() {
+      // Show loading state
+      const printBtn = document.querySelector('.print-btn');
+      const originalText = printBtn.textContent;
+      printBtn.textContent = 'Generating PDF...';
+      printBtn.disabled = true;
+      
+      // Use html2canvas to capture the content
+      html2canvas(document.getElementById('requestDetails')).then(canvas => {
+        const imgData = canvas.toDataURL('image/png');
+        const { jsPDF } = window.jspdf;
+        const pdf = new jsPDF('p', 'mm', 'a4');
+        const imgProps = pdf.getImageProperties(imgData);
+        const pdfWidth = pdf.internal.pageSize.getWidth();
+        const pdfHeight = (imgProps.height * pdfWidth) / imgProps.width;
+        
+        // Add Asiacell Logistic Service logo at the top
+        pdf.setFontSize(20);
+        pdf.setFont(undefined, 'bold');
+        pdf.setTextColor(220, 53, 69); // Red color matching the theme
+        pdf.text('ASIACELL', pdfWidth / 2, 15, { align: 'center' });
+        
+        pdf.setFontSize(16);
+        pdf.setFont(undefined, 'normal');
+        pdf.setTextColor(73, 80, 87); // Dark gray color
+        pdf.text('LOGISTIC SERVICE', pdfWidth / 2, 22, { align: 'center' });
+        
+        // Add a separator line
+        pdf.setDrawColor(220, 53, 69); // Red color
+        pdf.setLineWidth(0.5);
+        pdf.line(20, 25, pdfWidth - 20, 25);
+        
+        // Add image to PDF below the logo (starting at y=30 to leave space for logo)
+        pdf.addImage(imgData, 'PNG', 0, 30, pdfWidth, pdfHeight - 30);
+        
+        // Get current request ID and date for filename
+        const currentRequestId = localStorage.getItem('currentRequestId');
+        const requesterData = JSON.parse(localStorage.getItem(`request_${currentRequestId}`) || '{}');
+        const timestamp = new Date().toISOString().slice(0, 10).replace(/-/g, '');
+        const filename = `Service_Request_${requesterData.srNumber || currentRequestId}_${timestamp}.pdf`;
+        
+        // Save the PDF
+        pdf.save(filename);
+        
+        // Restore button state
+        printBtn.textContent = originalText;
+        printBtn.disabled = false;
+      }).catch(error => {
+        console.error('Error generating PDF:', error);
+        alert('Error generating PDF. Please try again.');
+        printBtn.textContent = originalText;
+        printBtn.disabled = false;
+      });
+    }
+
+    // Initialize the page
+    document.addEventListener('DOMContentLoaded', renderRequestDetails);
+  </script>
+</body>
+</html>

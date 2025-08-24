@@ -1,0 +1,451 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Completed Requests - Asiacell SCM Service</title>
+  <style>
+    body { 
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; 
+      margin: 0; 
+      padding: 40px; 
+      background: #ffffff; /* Changed to white */
+      min-height: 100vh;
+    }
+    
+    .container {
+      max-width: 1200px;
+      margin: 0 auto;
+      background: white;
+      border-radius: 10px;
+      box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+      overflow: hidden;
+      border: 1px solid #e9ecef
+    }
+    
+    header { 
+      background: white;
+      color: #495057;
+      padding: 30px;
+      text-align: center;
+      border-radius: 10px 10px 0 0;
+      border-bottom: 1px solid #e9ecef;
+    }
+    
+    .logo { 
+      font-size: 28px; 
+      font-weight: bold; 
+      color: #dc3545;
+      margin-bottom: 10px;
+    }
+    
+    h2 {
+      margin: 0;
+      font-weight: 300;
+      font-size: 22px;
+    }
+    
+    .content {
+      padding: 30px;
+    }
+    
+    .card { 
+      background: #ffffff; /* Changed to white */
+      padding: 25px; 
+      border-radius: 15px; 
+      margin-bottom: 30px; 
+      box-shadow: 0 8px 25px rgba(0,0,0,0.1);
+      border: 1px solid #dc3545; /* Changed border to red */
+    }
+    
+    .requests-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+      gap: 20px;
+      margin-top: 20px;
+    }
+    
+    .request-item {
+      background: #ffffff;
+      padding: 20px;
+      border-radius: 10px;
+      border-left: 4px solid #dc3545;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      border: 2px solid #dc3545;
+    }
+    
+    .request-item:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 20px rgba(220, 53, 69, 0.2);
+      border-color: #dc3545;
+    }
+    
+    .request-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 15px;
+      padding-bottom: 10px;
+      border-bottom: 2px solid #dc3545;
+    }
+    
+    .sr-number {
+      font-weight: bold;
+      color: #dc3545;
+      font-size: 16px;
+    }
+    
+    .request-date {
+      color: #000000;
+      font-size: 14px;
+    }
+    
+    .request-details {
+      margin-bottom: 15px;
+    }
+    
+    .request-detail {
+      margin-bottom: 8px;
+      display: flex;
+      align-items: center;
+    }
+    
+    .request-detail strong {
+      color: #000000;
+      min-width: 120px;
+      font-size: 14px;
+    }
+    
+    .request-detail span {
+      color: #000000;
+      font-size: 14px;
+    }
+    
+    .status-badge {
+      display: inline-block;
+      padding: 4px 12px;
+      border-radius: 20px;
+      font-size: 12px;
+      font-weight: 600;
+      text-transform: uppercase;
+    }
+    
+    .status-completed {
+      background: #dc3545;
+      color: white;
+    }
+    
+    .empty-state {
+      text-align: center;
+      padding: 60px 20px;
+      color: #000000;
+    }
+    
+    .empty-state h3 {
+      color: #000000;
+      margin-bottom: 10px;
+    }
+    
+    .empty-state p {
+      margin-bottom: 20px;
+      color: #000000;
+    }
+    
+    .back-btn {
+      display: inline-block;
+      padding: 12px 24px;
+      background: linear-gradient(135deg, #000000 0%, #333333 100%);
+      color: white;
+      text-decoration: none;
+      border-radius: 8px;
+      font-weight: 600;
+      transition: all 0.3s ease;
+    }
+    
+    .back-btn:hover {
+      background: linear-gradient(135deg, #333333 0%, #666666 100%);
+      transform: translateY(-2px);
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.4);
+    }
+
+    .pending-btn {
+      display: inline-block;
+      padding: 12px 24px;
+      background: linear-gradient(135deg, #dc3545 0%, #c82333 100%);
+      color: white;
+      text-decoration: none;
+      border-radius: 8px;
+      font-weight: 600;
+      font-size: 14px;
+      transition: all 0.3s ease;
+      margin-top: 15px;
+      border: none;
+      cursor: pointer;
+      box-shadow: 0 4px 15px rgba(220, 53, 69, 0.3);
+    }
+    
+    .pending-btn:hover {
+      background: linear-gradient(135deg, #c82333 0%, #a71e2a 100%);
+      transform: translateY(-2px);
+      box-shadow: 0 6px 20px rgba(220, 53, 69, 0.4);
+    }
+
+    .action-btn {
+      display: inline-block;
+      padding: 12px 24px;
+      background: linear-gradient(135deg, #dc3545 0%, #c82333 100%);
+      color: white;
+      text-decoration: none;
+      border-radius: 8px;
+      font-weight: 600;
+      transition: all 0.3s ease;
+      margin-left: 10px;
+      box-shadow: 0 4px 15px rgba(220, 53, 69, 0.3);
+    }
+    
+    .action-btn:hover {
+      background: linear-gradient(135deg, #c82333 0%, #a71e2a 100%);
+      transform: translateY(-2px);
+      box-shadow: 0 6px 20px rgba(220, 53, 69, 0.4);
+    }
+    
+    h3 { 
+      color: #000000;
+      border-bottom: 3px solid #dc3545; 
+      padding-bottom: 10px; 
+      margin-top: 0;
+      font-size: 20px;
+    }
+    
+    @media (max-width: 768px) {
+      body {
+        padding: 20px;
+      }
+      
+      .requests-grid {
+        grid-template-columns: 1fr;
+      }
+      
+      .content {
+        padding: 20px;
+      }
+      
+      .request-header {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 10px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="logo">Asiacell SCM Service</div>
+      <h2>Completed Service Requests</h2>
+    </header>
+
+    <div class="content">
+      <div class="card">
+        <h3>Completed Requests</h3>
+        <div id="completedRequestsList" class="requests-grid">
+          <!-- Completed requests will be dynamically populated here -->
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // Function to get all completed requests
+    function getCompletedRequests() {
+      const completedRequests = [];
+      
+      // Check localStorage for stored requests
+      for (let i = 0; i < localStorage.length; i++) {
+        const key = localStorage.key(i);
+        if (key.startsWith('request_')) {
+          try {
+            const requestData = JSON.parse(localStorage.getItem(key));
+            const requestId = key.replace('request_', '');
+            
+            // Check if this request has logistic data (completed)
+            if (localStorage.getItem(`logistic_${requestId}`)) {
+              const logisticData = JSON.parse(localStorage.getItem(`logistic_${requestId}`));
+              completedRequests.push({
+                id: requestId,
+                ...requestData,
+                logisticData: logisticData
+              });
+            }
+          } catch (e) {
+            console.error('Error parsing request data:', e);
+          }
+        }
+      }
+      
+      return completedRequests.sort((a, b) => new Date(b.requestDate || 0) - new Date(a.requestDate || 0));
+    }
+
+    // Function to calculate total price for all completed requests
+    function calculateTotalPrice(completedRequests) {
+      return completedRequests.reduce((total, request) => {
+        return total + (request.logisticData.totalPrice || 0);
+      }, 0);
+    }
+
+    // Function to render completed requests as a comprehensive list
+    function renderCompletedRequests() {
+      const completedRequests = getCompletedRequests();
+      const container = document.getElementById('completedRequestsList');
+      const totalPrice = calculateTotalPrice(completedRequests);
+      
+      if (completedRequests.length === 0) {
+        container.innerHTML = `
+          <div class="empty-state">
+            <h3>No Completed Requests Found</h3>
+            <p>There are no completed service requests yet.</p>
+            <a href="requests.html" class="back-btn">View All Requests</a>
+            <div style="margin-top: 15px;">
+              <a href="request-viewer.html" class="back-btn">← Back to Request Viewer</a>
+            </div>
+          </div>
+        `;
+        return;
+      }
+      
+      container.innerHTML = completedRequests.map(request => {
+        const requestDate = request.requestDate ? new Date(request.requestDate).toLocaleDateString('en-US', {
+          year: 'numeric',
+          month: 'short',
+          day: 'numeric',
+          hour: '2-digit',
+          minute: '2-digit'
+        }) : 'Not specified';
+        
+        const completeDate = request.logisticData.completeWorkDate ? new Date(request.logisticData.completeWorkDate).toLocaleDateString('en-US', {
+          year: 'numeric',
+          month: 'short',
+          day: 'numeric',
+          hour: '2-digit',
+          minute: '2-digit'
+        }) : 'Not specified';
+        
+        return `
+          <div class="request-item" onclick="viewCompletedRequest('${request.id}')">
+            <div class="request-header">
+              <div class="sr-number">${request.srNumber || 'SR-N/A'}</div>
+              <div class="status-badge status-completed">Completed</div>
+            </div>
+            
+            <div class="request-details">
+              <div class="request-detail">
+                <strong>Department:</strong>
+                <span>${request.department || 'Not specified'}</span>
+              </div>
+              
+              <div class="request-detail">
+                <strong>Requester:</strong>
+                <span>${request.requesterName || 'Not specified'}</span>
+              </div>
+              
+              <div class="request-detail">
+                <strong>Chief:</strong>
+                <span>${request.chiefName || 'Not specified'}</span>
+              </div>
+              
+              <div class="request-detail">
+                <strong>Request Date:</strong>
+                <span>${requestDate}</span>
+              </div>
+              
+              <div class="request-detail">
+                <strong>Completed Date:</strong>
+                <span>${completeDate}</span>
+              </div>
+              
+              <div class="request-detail">
+                <strong>Total Price:</strong>
+                <span>${request.logisticData.totalPrice ? request.logisticData.totalPrice.toLocaleString() + ' IQD' : 'Not specified'}</span>
+              </div>
+              
+              <div class="request-detail">
+                <strong>Logistic Officer:</strong>
+                <span>${request.logisticData.logisticOfficer || 'Not specified'}</span>
+              </div>
+              
+            </div>
+            
+            <div class="request-date">
+              Click to view logistics details
+            </div>
+            
+            <div style="text-align: center; margin-top: 15px;">
+              <button class="pending-btn" onclick="markAsPending('${request.id}', event)">
+                Mark as Pending
+              </button>
+            </div>
+          </div>
+        `;
+      }).join('');
+      
+      // Add total price summary
+      container.innerHTML += `
+        <div style="grid-column: 1 / -1; text-align: center; margin-top: 30px; padding: 20px; background: linear-gradient(135deg, #dc3545 0%, #c82333 100%); border-radius: 10px; color: white;">
+          <h3 style="margin: 0 0 10px 0; color: white; border-bottom: 2px solid rgba(255,255,255,0.3); padding-bottom: 10px;">
+            Total Summary
+          </h3>
+          <div style="font-size: 18px; margin-bottom: 5px;">
+            <strong>Total Completed Requests:</strong> ${completedRequests.length}
+          </div>
+          <div style="font-size: 24px; font-weight: bold;">
+            <strong>Grand Total Price:</strong> ${totalPrice.toLocaleString()} IQD
+          </div>
+        </div>
+      `;
+      
+      // Add navigation buttons
+      container.innerHTML += `
+        <div style="grid-column: 1 / -1; text-align: center; margin-top: 30px;">
+          <a href="request-viewer.html" class="back-btn" style="margin: 0 10px;">← Back to Request Viewer</a>
+          <a href="in-progress-requests.html" class="action-btn" style="margin: 0 10px;">View In-Progress Requests →</a>
+          <a href="requests.html" class="action-btn" style="margin: 0 10px;">View All Requests →</a>
+        </div>
+      `;
+    }
+
+    // Function to view a completed request (navigate to final results)
+    function viewCompletedRequest(requestId) {
+      // Load the stored request data and logistic data
+      const requestData = JSON.parse(localStorage.getItem(`request_${requestId}`));
+      const logisticData = JSON.parse(localStorage.getItem(`logistic_${requestId}`));
+      
+      // Store the current request data for the final page
+      localStorage.setItem('currentRequestId', requestId);
+      localStorage.setItem('requesterData', JSON.stringify(requestData));
+      localStorage.setItem('logisticData', JSON.stringify(logisticData));
+      
+      // Navigate to final results page
+      window.location.href = 'final.html';
+    }
+
+    // Function to mark a completed request as pending (remove logistic data)
+    function markAsPending(requestId, event) {
+      event.stopPropagation(); // Prevent triggering the card click event
+      
+      if (confirm('Are you sure you want to mark this request as pending? This will remove the logistic data and move it back to in-progress status.')) {
+        // Remove logistic data from localStorage
+        localStorage.removeItem(`logistic_${requestId}`);
+        
+        // Show success message
+        alert('Request has been marked as pending and moved to in-progress requests!');
+        
+        // Refresh the page to update the list
+        renderCompletedRequests();
+      }
+    }
+
+    // Initialize the page
+    document.addEventListener('DOMContentLoaded', renderCompletedRequests);
+  </script>
+</body>
+</html>
